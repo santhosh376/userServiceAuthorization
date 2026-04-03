@@ -25,10 +25,10 @@ public class AuthController {
         this.authService = authService;
     }
 
+
     @PostMapping("/sign_up")
     public ResponseEntity<SignUpResponseDto> signUp(@RequestBody SignUpRequestDto request)  {
         SignUpResponseDto response = new SignUpResponseDto();
-
         try{
             if (authService.signUp(request.getEmail(), request.getPassword())) {
                 response.setRequestStatus(RequestStatus.SUCCESS);
@@ -74,9 +74,9 @@ public class AuthController {
 
     @GetMapping("/validate")
     public boolean validate(@RequestParam("token") String token){
+        System.out.println("Here I am");
         return authService.validate(token);
     }
-
 }
 
 

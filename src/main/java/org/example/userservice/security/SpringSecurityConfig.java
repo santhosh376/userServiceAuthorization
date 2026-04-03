@@ -74,16 +74,38 @@ public class SpringSecurityConfig {
 	public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http)
 			throws Exception {
 		http
+				.csrf(csrf -> csrf.disable())
 				.authorizeHttpRequests((authorize) -> authorize
-						// .requestMatchers("/products/**").authenticated()
+						.requestMatchers(
+								"/auth/validate",
+								"/auth/login",
+								"/auth/sign_up",
+								"/error"
+						).permitAll()
 						.anyRequest().authenticated()
 				)
 				// Form login handles the redirect to the login page from the
 				// authorization server filter chain
 				.formLogin(Customizer.withDefaults());
-
 		return http.build();
 	}
+
+	// Disabled for eureka to function this is necessary
+//	@Bean
+//	@Order(2)
+//	public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http)
+//			throws Exception {
+//		http
+//				.authorizeHttpRequests((authorize) -> authorize
+//						// .requestMatchers("/products/**").authenticated()
+//						.anyRequest().authenticated()
+//				)
+//				// Form login handles the redirect to the login page from the
+//				// authorization server filter chain
+//				.formLogin(Customizer.withDefaults());
+//
+//		return http.build();
+//	}
 
 	@Bean
 	public UserDetailsService userDetailsService() {

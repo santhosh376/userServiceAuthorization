@@ -2,7 +2,7 @@
 
 A Java 21 Spring Boot–based **user authentication and authorization service**. It exposes REST APIs for email/password sign‑up and login with JWTs, persists user sessions and roles in MySQL, and also acts as an OAuth2/OIDC Authorization Server with tokens and clients stored in the database.
 
----
+----
 
 ## Features
 

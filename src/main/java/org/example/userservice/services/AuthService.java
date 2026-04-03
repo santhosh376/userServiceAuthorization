@@ -1,9 +1,13 @@
 package org.example.userservice.services;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.example.userservice.clients.KafkaProducerClient;
+import org.example.userservice.dtos.EmailDto;
 import org.example.userservice.exception.UserAlreadyExistException;
 import org.example.userservice.exception.UserNotFoundException;
 import org.example.userservice.exception.WrongPasswordException;
@@ -29,11 +33,15 @@ public class AuthService {
             "Thisishowinproductionwesetonekeyanditisenvironmentvariable"
                     .getBytes(StandardCharsets.UTF_8));
     private SessionRepository sessionRepository;
+    private KafkaProducerClient kafkaProducerClient;
+    private ObjectMapper objectMapper;
 
-    public AuthService(UserRepository userRepository,BCryptPasswordEncoder bCryptPasswordEncoder,SessionRepository sessionRepository) {
+    public AuthService(UserRepository userRepository,BCryptPasswordEncoder bCryptPasswordEncoder,SessionRepository sessionRepository,KafkaProducerClient kafkaProducerClient, ObjectMapper objectMapper) {
         this.userRepository = userRepository;
         this.bCryptPasswordEncoder = bCryptPasswordEncoder;
         this.sessionRepository = sessionRepository;
+        this.kafkaProducerClient = kafkaProducerClient;
+        this.objectMapper = objectMapper;
     }
 
     public boolean  signUp(String email, String password) throws UserAlreadyExistException {
@@ -44,6 +52,18 @@ public class AuthService {
         user.setEmail(email);
         user.setPassword(bCryptPasswordEncoder.encode(password));
         userRepository.save(user);
+
+        //send message to kafka for a welcome mail
+        try {
+            EmailDto emailDto = new EmailDto();
+            emailDto.setTo(email);
+            emailDto.setFrom("no-reply@test.com");
+            emailDto.setSubject("Welcome to Phonepay");
+            emailDto.setBody("Have a pleasant payment experience");
+            kafkaProducerClient.sendMessage("user_signedIn", objectMapper.writeValueAsString(emailDto));
+        }catch(JsonProcessingException exception){
+            throw new RuntimeException(exception.getMessage());
+        }
         return true;
     }
 
